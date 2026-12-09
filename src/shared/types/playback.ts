@@ -24,7 +24,7 @@ export type Playback = {
   togglePlay: () => void
   /** 按当前步长前进或后退，并暂停播放。 */
   stepTime: (direction: -1 | 1) => void
-  beginTimelineScrub: (offset?: number) => void
+  beginTimelineScrub: (offset: number) => void
   scrubTimeline: (offset: number) => void
   endTimelineScrub: () => void
 }

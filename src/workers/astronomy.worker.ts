@@ -36,5 +36,3 @@ self.onmessage = (event: MessageEvent<AstroWorkerRequest>) => {
     self.postMessage(response)
   }
 }
-
-export {}

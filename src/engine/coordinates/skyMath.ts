@@ -179,7 +179,8 @@ export function horizonAnglesFromVector(vector: { x: number; y: number; z: numbe
 
 /**
  * Kasten–Young（1989）大气质量。输入高度角（度），负高度角按地平处理。
- * 与渲染层 skyProjection.ts 里的 atmosphereTransmitGlsl 保持同一公式。
+ * 与渲染层 skyProjection.ts 里的 atmosphereTransmitGlsl 保持同一公式，
+ * GLSL 的消光系数直接取自下面导出的 ATMOSPHERIC_EXTINCTION_RGB。
  */
 export function atmosphericAirmass(altitudeDeg: number) {
   const alt = Math.max(altitudeDeg, 0)

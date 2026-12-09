@@ -4,6 +4,7 @@
  * 圆盘外（view.z 太大）裁成虚空色，所以画面是「球」而不是透视盒子。
  */
 import { clamp } from '@/shared/math'
+import { ATMOSPHERIC_EXTINCTION_RGB } from '@/engine/coordinates/skyMath'
 import type { Camera } from 'three'
 import { Vector3 } from 'three'
 
@@ -106,7 +107,7 @@ float skyAirmass(float sinAlt) {
 }
 vec3 skyTransmit(float sinAlt) {
   float am = skyAirmass(sinAlt);
-  vec3 k = vec3(0.105, 0.16, 0.26);
+  vec3 k = vec3(${ATMOSPHERIC_EXTINCTION_RGB.map((k) => k.toFixed(3)).join(', ')});
   return max(exp(-0.921035 * k * am), vec3(0.05));
 }
 `

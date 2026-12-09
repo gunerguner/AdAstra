@@ -48,23 +48,26 @@ export default function CityCombobox({
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState<string | null>(null)
   const [results, setResults] = useState<GeocodedPlace[]>([])
-  const [loading, setLoading] = useState(false)
+  const [resultsQuery, setResultsQuery] = useState('')
   const [highlight, setHighlight] = useState(0)
   const [menuBox, setMenuBox] = useState({ top: 0, left: 0, width: 240 })
 
   const searchQuery = (query ?? '').trim()
   const searching = searchQuery.length >= GEOCODING_MIN_QUERY_LENGTH
+  // 结果只对产生它的查询有效，避免输入新词时闪现旧列表。
+  const visibleResults = resultsQuery === searchQuery ? results : []
+  const pending = searching && resultsQuery !== searchQuery
 
   const close = () => {
     setOpen(false)
     setQuery(null)
     setResults([])
-    setLoading(false)
+    setResultsQuery('')
     setHighlight(0)
   }
 
   const items = searching
-    ? results.map((place) => ({
+    ? visibleResults.map((place) => ({
       id: place.id,
       title: place.name,
       subtitle: place.regionLabel,
@@ -96,7 +99,7 @@ export default function CityCombobox({
 
   useLayoutEffect(() => {
     if (open) syncMenu()
-  }, [open, items.length, loading])
+  }, [open, items.length, pending])
 
   useEffect(() => {
     if (!open) return
@@ -118,30 +121,21 @@ export default function CityCombobox({
   }, [open])
 
   useEffect(() => {
-    if (!open || composing || !searching) {
-      if (!searching) {
-        setResults([])
-        setLoading(false)
-      }
-      return
-    }
+    if (!open || composing || !searching) return
 
     const controller = new AbortController()
-    setResults([])
-    setLoading(true)
     const timer = window.setTimeout(() => {
       void searchCities(searchQuery, controller.signal)
         .then((places) => {
           setResults(places)
+          setResultsQuery(searchQuery)
           setHighlight(0)
         })
         .catch((error: unknown) => {
           if (isAbortError(error)) return
           onNotice(t('location.searchFailed'))
           setResults([])
-        })
-        .finally(() => {
-          if (!controller.signal.aborted) setLoading(false)
+          setResultsQuery(searchQuery)
         })
     }, 250)
 
@@ -158,9 +152,9 @@ export default function CityCombobox({
 
   const banner = !searching
     ? t('location.shortcuts')
-    : loading
+    : pending
       ? t('location.searching')
-      : results.length === 0
+      : visibleResults.length === 0
         ? t('location.noResults')
         : null
 

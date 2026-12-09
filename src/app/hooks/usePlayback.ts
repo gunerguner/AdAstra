@@ -32,12 +32,8 @@ export function usePlayback(
   const [timelineOffset, setTimelineOffset] = useState(0)
   const clock = useRef(new SimulationClock())
   const timelineAnchor = useRef(currentTime.getTime())
-  const timelineOffsetRef = useRef(0)
   const pendingScrubOffset = useRef(0)
   const scrubRaf = useRef(0)
-  timelineOffsetRef.current = timelineOffset
-  const clockRefsRef = useRef(clockRefs)
-  clockRefsRef.current = clockRefs
 
   const applySimulationTime = useCallback((utcMillis: number) => {
     clock.current.seek(utcMillis)
@@ -47,8 +43,8 @@ export function usePlayback(
   }, [simulationRef])
 
   const paintClock = useCallback((utcMillis: number) => {
-    writeLiveClock(utcMillis, timeZone, clockRefsRef.current)
-  }, [timeZone])
+    writeLiveClock(utcMillis, timeZone, clockRefs)
+  }, [clockRefs, timeZone])
 
   const commitTime = useCallback((utcMillis: number, resetTimeline = true) => {
     applySimulationTime(utcMillis)
@@ -77,7 +73,7 @@ export function usePlayback(
     if (syncReact) setCurrentTime(new Date(utcMillis))
   }, [applySimulationTime, paintClock])
 
-  const beginTimelineScrub = useCallback((offset = timelineOffsetRef.current) => {
+  const beginTimelineScrub = useCallback((offset: number) => {
     clock.current.pause()
     const simulation = simulationRef.current
     simulation.scrubbing = true

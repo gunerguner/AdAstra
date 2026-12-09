@@ -78,7 +78,7 @@ export default function QuickNav({
       {tab === 'bodies' ? (
         <ul className={styles.list} role="tabpanel">
           {solarQuickTargets.map((body) => {
-            const magnitude = bodyMagnitudes?.[body.id]
+            const magnitude = bodyMagnitudes[body.id]
             return (
               <li key={body.id}>
                 <button type="button" className={styles.item} onClick={() => onLocate(body.id, 'body')}>

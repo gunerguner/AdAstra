@@ -47,10 +47,6 @@ export default function ObjectCard({
     : (BODY_CARD_KIND[selected.id as keyof typeof BODY_CARD_KIND] ?? 'planet')
 
   useEffect(() => {
-    setLive(null)
-  }, [selected.id, selected.type])
-
-  useEffect(() => {
     if (selected.type !== 'body') return
     const pull = () => {
       const body = interpolateBodySnapshots(bodySnapshotRef.current, simulationRef.current.utcMillis, simulationRef.current.observer)

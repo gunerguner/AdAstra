@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import type { LayerState, SkySimulation, SkyView } from '@/shared/types/sky'
 import { syncReactView } from './syncReactView'
 
@@ -15,13 +15,15 @@ export function useSimulationRef(options: {
   view: SkyView
 }): RefObject<SkySimulation> {
   const { latitude, longitude, magnitudeLimit, layers, view } = options
-  const simulationRef = useRef<SkySimulation>({
+  // useState 的惰性初始化只在首次渲染执行一次，避免渲染期间直接调用 Date.now()。
+  const [simulation] = useState<SkySimulation>(() => ({
     utcMillis: Date.now(),
     observer: { latitude, longitude },
     magnitudeLimit,
     layers,
     view: { ...view },
-  })
+  }))
+  const simulationRef = useMemo<RefObject<SkySimulation>>(() => ({ current: simulation }), [simulation])
   const reactView = useRef(view)
 
   useLayoutEffect(() => {

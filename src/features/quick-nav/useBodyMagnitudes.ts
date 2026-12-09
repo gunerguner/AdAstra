@@ -9,8 +9,8 @@ import type { SkySimulation } from '@/shared/types/sky'
 const PLAYBACK_REFRESH_MS = 2000
 
 /**
- * 各天体当前视星等。每次渲染按 ref 现算；
- * 快照到达或播放中的定时器只负责触发这次重渲染。
+ * 各天体当前视星等。Worker 快照到达或播放中的定时器触发重算；
+ * 重算只在回调里读 ref，不在渲染期间读取。
  */
 export function useBodyMagnitudes(options: {
   bodySnapshotRef: RefObject<BodySnapshotWindow | null>
@@ -18,19 +18,19 @@ export function useBodyMagnitudes(options: {
   isPlaying: boolean
 }) {
   const { bodySnapshotRef, simulationRef, isPlaying } = options
-  const [, setEpoch] = useState(0)
-  const refresh = useCallback(() => setEpoch((value) => value + 1), [])
+  const [bodyMagnitudes, setBodyMagnitudes] = useState<Record<string, number>>({})
+  const refresh = useCallback(() => {
+    setBodyMagnitudes(Object.fromEntries(
+      interpolateBodySnapshots(bodySnapshotRef.current, simulationRef.current.utcMillis, simulationRef.current.observer)
+        .map((body) => [body.id, body.magnitude]),
+    ))
+  }, [bodySnapshotRef, simulationRef])
 
   useEffect(() => {
     if (!isPlaying) return
     const timer = window.setInterval(refresh, PLAYBACK_REFRESH_MS)
     return () => window.clearInterval(timer)
   }, [isPlaying, refresh])
-
-  const bodyMagnitudes = Object.fromEntries(
-    interpolateBodySnapshots(bodySnapshotRef.current, simulationRef.current.utcMillis, simulationRef.current.observer)
-      .map((body) => [body.id, body.magnitude]),
-  )
 
   return { bodyMagnitudes, refresh }
 }

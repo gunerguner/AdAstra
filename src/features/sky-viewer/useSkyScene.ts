@@ -62,8 +62,10 @@ export function useSkyScene(options: {
   const { locale, t } = useLocale()
   const localeRef = useRef(locale)
   const tRef = useRef(t)
-  localeRef.current = locale
-  tRef.current = t
+  useEffect(() => {
+    localeRef.current = locale
+    tRef.current = t
+  }, [locale, t])
   const selectObject = useEffectEvent(options.onSelect)
   const changeView = useEffectEvent(options.onViewChange)
   const previewView = useEffectEvent(options.onViewLive)
@@ -107,7 +109,6 @@ export function useSkyScene(options: {
       worker.terminate()
       return
     }
-    ctx.renderer.domElement.setAttribute('aria-label', tRef.current('sky.canvasLabel'))
 
     // 真实银河纹理是可选项：烘焙产物缺失时银河保持程序噪声着色。
     const milkyWayTexture = beginMilkyWayTextureLoad()
@@ -187,14 +188,4 @@ export function useSkyScene(options: {
       milkyWayMap?.dispose()
     }
   }, [catalog, objectCardRef, objectCardStatsRef, bodySnapshotRef, simulationRef, constellationAnchors, constellationStars, overlays, setViewportError, sceneEpoch])
-
-  useEffect(() => {
-    if (!catalog) return
-    const canvas = overlays.mountRef.current?.querySelector('canvas')
-    canvas?.setAttribute('aria-label', t('sky.canvasLabel'))
-    const hover = overlays.hoverTargetRef.current
-    if (hover && overlays.hoverRef.current) {
-      overlays.hoverRef.current.textContent = skyObjectLabel(hover, catalog, locale, t)
-    }
-  }, [catalog, locale, overlays, t])
 }

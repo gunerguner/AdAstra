@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { LocateFixed } from 'lucide-react'
 import type { SelectedSkyObject } from '@/shared/types/sky'
 import { formatDateTimeLocal, parseDateTimeLocal } from '@/engine/coordinates/dateTimeLocal'
@@ -47,17 +47,13 @@ export default function App() {
   const [controlsPinned, setControlsPinned] = useState(false)
   const pinNav = (pinned: boolean) => {
     setNavPinned(pinned)
-    if (pinned && isCompactViewport) setControlsPinned(false)
+    if (isCompactViewport) setControlsPinned(false)
   }
   const pinControls = (pinned: boolean) => {
     setControlsPinned(pinned)
-    if (pinned && isCompactViewport) setNavPinned(false)
+    if (isCompactViewport) setNavPinned(false)
   }
-  useEffect(() => {
-    const next = exclusiveCompactPin(isCompactViewport, navPinned, controlsPinned)
-    if (next.navPinned !== navPinned) setNavPinned(next.navPinned)
-    if (next.controlsPinned !== controlsPinned) setControlsPinned(next.controlsPinned)
-  }, [isCompactViewport, navPinned, controlsPinned])
+  const pins = exclusiveCompactPin(isCompactViewport, navPinned, controlsPinned)
 
   const simulationRef = useSimulationRef({
     latitude: observer.latitude,
@@ -135,6 +131,7 @@ export default function App() {
       >
         {selected && catalog && (
           <ObjectCard
+            key={`${selected.type}:${selected.id}`}
             selected={selected}
             catalog={catalog}
             onClose={() => setSelected(null)}
@@ -168,7 +165,7 @@ export default function App() {
         handleLabel={t('nav.title')}
         handleLabelPinned={t('nav.collapse')}
         handleIcon={<LocateFixed size={15} strokeWidth={1.65} />}
-        pinned={navPinned}
+        pinned={pins.navPinned}
         onPinnedChange={pinNav}
       >
         {catalog ? (
@@ -183,7 +180,7 @@ export default function App() {
         ) : null}
       </HoverDock>
 
-      <ControlPanel pinned={controlsPinned} onPinnedChange={pinControls}>
+      <ControlPanel pinned={pins.controlsPinned} onPinnedChange={pinControls}>
         <LayerSection layers={layers} onToggle={toggleLayer} />
         <MagnitudeSection magnitudeLimit={magnitudeLimit} onChange={setMagnitudeLimit} />
         <QuickViewSection view={view} onChange={setView} />
