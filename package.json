@@ -3,13 +3,13 @@
   "version": "1.0.0",
   "description": "可交互、可离线的实时星空 PWA",
   "dependencies": {
-    "@fontsource-variable/manrope": "^5.3.0",
-    "@fontsource/dm-mono": "^5.3.0",
-    "@fontsource/fraunces": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/fraunces": "^5.3.1",
     "astronomy-engine": "^2.1.19",
-    "lucide-react": "^1.31.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
+    "lucide-react": "^1.89.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "three": "^0.185.1"
   },
   "packageManager": "pnpm@10.20.0",
@@ -41,16 +41,16 @@
   },
   "homepage": "https://github.com/gunerguner/AdAstra#readme",
   "devDependencies": {
-    "@types/node": "^26.2.0",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@types/three": "^0.185.4",
-    "@vitejs/plugin-react": "^6.0.5",
+    "@vitejs/plugin-react": "^6.3.1",
     "lightningcss": "^1.33.0",
-    "oxlint": "^1.78.0",
+    "oxlint": "^1.97.0",
     "typescript": "^7.0.2",
-    "vite": "^8.2.1",
-    "vitest": "^4.1.10",
-    "yaml": "^2.8.2"
+    "vite": "^8.4.2",
+    "vitest": "^4.1.12",
+    "yaml": "^2.9.1"
   }
 }
