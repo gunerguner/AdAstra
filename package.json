@@ -1,6 +1,6 @@
 {
   "name": "adastra",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "可交互、可离线的实时星空 PWA",
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",
